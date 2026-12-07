@@ -21,4 +21,4 @@ Run `/gmail-cleanup` in Claude Code. That's it.
 - `setup.sh` — One-time setup: creates venv, installs deps, guides credentials setup.
 - `cleanup_plan.json` — Generated per-run by Claude. Contains the queries to execute.
 - `credentials.json` — Your Google OAuth credentials (gitignored, never committed).
-- `token.pickle` — Cached auth token (gitignored).
+- `token.json` — Cached auth token (gitignored, owner-only permissions).

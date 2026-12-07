@@ -61,7 +61,7 @@ cp "<user-provided-path>" credentials.json
 ```
 
 ### Check 4: First auth
-If `token.pickle` does not exist, warn the user:
+If `token.json` does not exist, warn the user:
 ```
 First run will open your browser for Google login. Approve the permissions and come back here.
 ```

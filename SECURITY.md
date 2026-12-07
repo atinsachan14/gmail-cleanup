@@ -11,7 +11,7 @@ In practice, the tool only ever calls `users.messages.trash`. Trashed messages a
 
 ## Local execution
 
-- `credentials.json` (your OAuth client) and `token.pickle` (your cached access token) live on your machine only.
+- `credentials.json` (your OAuth client) and `token.json` (your cached access token) live on your machine only.
 - Both are gitignored and never transmitted anywhere except directly to Google's OAuth endpoints.
 - The deletion script runs 100% locally. No third-party server is involved.
 
@@ -20,7 +20,7 @@ In practice, the tool only ever calls `users.messages.trash`. Trashed messages a
 If you want to stop this tool from having access to your Gmail:
 
 1. Visit https://myaccount.google.com/permissions and remove the app you created.
-2. Delete `token.pickle` from this folder.
+2. Delete `token.json` from this folder.
 3. Optionally delete `credentials.json` as well.
 
 Next run will fail auth until you re-authorize.

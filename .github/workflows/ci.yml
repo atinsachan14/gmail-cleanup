@@ -33,6 +33,9 @@ jobs:
       - name: Test heuristics module
         run: python -c "from gmail_cleanup.heuristics import generate_aggressive_plan; p = generate_aggressive_plan(); assert len(p['queries']) >= 5; print('heuristics OK')"
 
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
       - name: Run ruff linter
         run: ruff check .
         continue-on-error: false
