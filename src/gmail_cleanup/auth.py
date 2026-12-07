@@ -10,6 +10,7 @@ endpoints in them are forced to Google's.
 
 import json
 import os
+import subprocess
 import sys
 from typing import Any
 
@@ -69,12 +70,32 @@ def _load_token(path: str) -> Any:
     return Credentials.from_authorized_user_info(info, SCOPES)
 
 
+def _restrict_to_owner(path: str) -> None:
+    """Make path readable by the current user only, before any secret is written."""
+    if os.name != "nt":
+        os.chmod(path, 0o600)  # os.open's mode does not apply to an existing file
+        return
+    # Windows ignores file modes; folders like E:\ often let every local user read.
+    user = os.environ["USERNAME"]
+    domain = os.environ.get("USERDOMAIN")
+    account = f"{domain}\\{user}" if domain else user
+    result = subprocess.run(
+        ["icacls", path, "/inheritance:r", "/grant:r", f"{account}:F"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        print(f"WARNING: could not restrict access to {path}: {result.stdout or result.stderr}")
+
+
 def _save_token(path: str, creds: Any) -> None:
-    """Write token.json readable by the owner only (mode is ignored on Windows)."""
+    """Write token.json readable by the owner only."""
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as f:
+    os.close(fd)
+    _restrict_to_owner(path)
+    with open(path, "w") as f:
         f.write(creds.to_json())
-    os.chmod(path, 0o600)  # os.open's mode does not apply to an existing file
 
 
 def authenticate() -> Any:

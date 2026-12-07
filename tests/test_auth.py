@@ -59,6 +59,19 @@ class AuthFileTrustTest(unittest.TestCase):
         auth._save_token("token.json", creds)
         self.assertEqual(stat.S_IMODE(os.stat("token.json").st_mode), 0o600)
 
+    @unittest.skipUnless(os.name == "nt", "Windows ACLs only")
+    def test_saved_token_acl_is_owner_only_on_windows(self):
+        import subprocess
+
+        auth._save_token("token.json", mock.Mock(to_json=lambda: '{"t": 1}'))
+        acl = subprocess.run(["icacls", "token.json"], check=True, capture_output=True, text=True).stdout
+        entries = [line for line in acl.splitlines() if ":(" in line]
+        self.assertEqual(len(entries), 1, acl)
+        self.assertIn(os.environ["USERNAME"], entries[0])
+        with open("token.json") as f:
+            self.assertEqual(f.read(), '{"t": 1}')
+        auth._save_token("token.json", mock.Mock(to_json=lambda: "{}"))  # overwrite still works
+
 
 if __name__ == "__main__":
     unittest.main()
